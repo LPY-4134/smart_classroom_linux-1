@@ -487,7 +487,6 @@
 
   /* ---------- 模拟控制 ---------- */
   .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .sim-grid.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .btn {
     appearance: none;
     font-family: var(--sans);
@@ -528,25 +527,6 @@
   }
   .calib.hide { visibility: hidden; }
 
-  /* ---------- 远程控制（板载 WiFi） ---------- */
-  .remote-conn { display: flex; gap: 8px; margin-bottom: 4px; }
-  .remote-conn input {
-    flex: 1 1 auto; min-width: 0;
-    font-family: var(--mono); font-size: 12px; color: var(--ink);
-    background: var(--bg); border: 1px solid var(--rule); border-radius: 8px;
-    padding: 8px 10px; outline: none; transition: border-color .2s ease;
-  }
-  .remote-conn input::placeholder { color: #52657a; }
-  .remote-conn input:focus { border-color: rgba(75,227,200,.5); }
-  .rbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 2px; }
-  .rbtns .btn { padding: 8px 6px; font-size: 12px; }
-  .remote-hint {
-    font-family: var(--mono); font-size: 10.5px; color: var(--muted);
-    line-height: 1.75; margin: 12px 0 0; word-break: break-all;
-  }
-  .remote-hint b { color: var(--accent); font-weight: 600; }
-  .remote-hint b.bad { color: var(--danger); }
-
   /* ---------- 页脚 ---------- */
   .foot {
     margin-top: 22px;
@@ -577,7 +557,6 @@
   }
   @media (max-width: 720px) {
     .app { padding: 18px 14px 32px; }
-    .sim-grid.wide { grid-template-columns: 1fr 1fr; }
     .c3, .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; }
     .brand h1 { font-size: 18px; }
     .brand .sub { font-size: 11px; }
@@ -601,7 +580,7 @@
       <span class="pulse" aria-hidden="true"></span>
       <div>
         <h1>智慧教室 · 环境监测控制台</h1>
-        <p class="sub">ESP8266 / NodeMCU V3 · DHT11 + 光敏 + 0.96&quot; OLED · 本地自动控制 + 板载 WiFi 远程手动</p>
+        <p class="sub">ESP8266 / NodeMCU V3 · DHT11 + 光敏 + 0.96&quot; OLED · 本地采集 &amp; 自动控制</p>
       </div>
     </div>
     <div class="topmeta">
@@ -815,67 +794,8 @@
     </aside>
   </section>
 
-  <!-- ================= 远程控制 + 日志 ================= -->
+  <!-- ================= 日志 + 模拟控制 ================= -->
   <section class="grid" style="margin-top:16px">
-
-    <aside class="card c4" id="remoteCard">
-      <div class="card-head">
-        <h2>远程控制 <span class="en">WiFi · 板载</span></h2>
-        <span class="note" id="remoteNote">未连接</span>
-      </div>
-
-      <div class="remote-conn">
-        <input id="espIp" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-               placeholder="主板 IP（固定 172.20.10.14）">
-        <button class="btn-mini" id="espConnBtn" type="button">连接</button>
-      </div>
-
-      <div class="devices">
-        <div class="device" id="rFanDev">
-          <svg class="icon" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-            <g class="fan-blades" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-              <path d="M13 13c0-4 1.2-6.4 3.6-6.4 2 0 3.1 1.7 2.6 3.6-.6 2.3-3 3.6-6.2 2.8z"/>
-              <path d="M13 13c3.5 2 4.9 4.3 3.5 6.4-1 1.7-3 1.9-4.4.6-1.6-1.6-1.5-4.3.9-7z"/>
-              <path d="M13 13c-3.5-2-4.9-4.3-3.5-6.4 1-1.7 3-1.9 4.4-.6 1.6 1.6 1.5 4.3-.9 7z"/>
-            </g>
-            <circle cx="13" cy="13" r="1.9" fill="currentColor"/>
-          </svg>
-          <div class="meta">
-            <div class="name">风扇</div>
-            <div class="pin" id="rFanMode">模式 --</div>
-          </div>
-          <div class="state" id="rFanState">--</div>
-        </div>
-        <div class="rbtns">
-          <button class="btn" type="button" data-rdev="fan" data-ract="on" disabled>开</button>
-          <button class="btn danger" type="button" data-rdev="fan" data-ract="off" disabled>关</button>
-          <button class="btn primary" type="button" data-rdev="fan" data-ract="auto" disabled>自动</button>
-        </div>
-
-        <div class="device" id="rLampDev">
-          <svg class="icon" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-            <g class="bulb-rays" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
-              <path d="M13 3.2V1.6"/><path d="M20 6l1.2-1.2"/><path d="M6 6L4.8 4.8"/>
-              <path d="M22.4 13H24"/><path d="M3.6 13H2"/>
-            </g>
-            <path d="M13 6.2a5 5 0 0 0-2.9 9.1c.6.5.9 1.1.9 1.8v.6h4v-.6c0-.7.3-1.3.9-1.8A5 5 0 0 0 13 6.2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-            <path d="M11 20.4h4M11.6 22.6h2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-          <div class="meta">
-            <div class="name">照明灯</div>
-            <div class="pin" id="rLampMode">模式 --</div>
-          </div>
-          <div class="state" id="rLampState">--</div>
-        </div>
-        <div class="rbtns">
-          <button class="btn" type="button" data-rdev="lamp" data-ract="on" disabled>开</button>
-          <button class="btn danger" type="button" data-rdev="lamp" data-ract="off" disabled>关</button>
-          <button class="btn primary" type="button" data-rdev="lamp" data-ract="auto" disabled>自动</button>
-        </div>
-      </div>
-
-      <div class="remote-hint" id="remoteHint">固定地址 <b>172.20.10.14</b> 已预填 → 点连接 → 直接点开 / 关 / 自动。网页每 1.5 s 读一次主板状态，与设备实际状态同步。</div>
-    </aside>
 
     <article class="card c8">
       <div class="card-head">
@@ -884,17 +804,14 @@
       </div>
       <div class="log" id="log" aria-live="polite"></div>
     </article>
-  </section>
 
-  <!-- ================= 场景模拟 ================= -->
-  <section class="grid" style="margin-top:16px">
-    <aside class="card c12 sim-card">
+    <aside class="card c4 sim-card">
       <div class="card-head">
         <h2>场景模拟 <span class="en">Simulation</span></h2>
         <span class="note">本地推演</span>
       </div>
       <div class="calib hide" id="calib">光敏基准标定中 0 / 10</div>
-      <div class="sim-grid wide">
+      <div class="sim-grid">
         <button class="btn" data-scenario="heat">升温至 30℃</button>
         <button class="btn" data-scenario="cool">降温至 24℃</button>
         <button class="btn" data-scenario="dark">遮光变暗</button>
@@ -930,7 +847,6 @@
             <tr><td class="mono">LED_PIN</td><td class="mono">D3</td><td class="mono">GPIO0</td><td>照明 LED 信号 <span class="desc">（HIGH 点亮）</span></td></tr>
             <tr><td class="mono">OLED_SDA</td><td class="mono">D2</td><td class="mono">GPIO4</td><td>SSD1306 SDA</td></tr>
             <tr><td class="mono">OLED_SCL</td><td class="mono">D1</td><td class="mono">GPIO5</td><td>SSD1306 SCL</td></tr>
-            <tr><td class="mono">WiFi</td><td class="mono">板载</td><td class="mono">ESP8266</td><td>NodeMCU 自带，无需模块与额外接线 <span class="desc">（STA 连 2024144134）</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -961,11 +877,12 @@
   </section>
 
   <footer class="foot">
-    <span id="footNote">数据源：本地推演（未连接串口）。右上角「连接串口」可直连 NodeMCU 的 USB 串口（115200）读实时数据；「远程控制」填主板串口打印的 IP，即可经 WiFi 手动开关灯与风扇（不需要额外模块和接线）。</span>
+    <span id="footNote">数据源：本地推演（未连接串口）。点击右上角「连接串口」可直连 ESP8266 的 USB 串口（115200 baud）读取实时数据，无需修改固件。</span>
     <div class="paths">
       <span class="path">Web Serial</span>
-      <span class="path">板载 HTTP</span>
-      <span class="path">手动 / 自动</span>
+      <span class="path">UDP 发现</span>
+      <span class="path">TCP 心跳</span>
+      <span class="path">远程控制</span>
     </div>
   </footer>
 </div>
